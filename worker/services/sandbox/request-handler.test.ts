@@ -23,7 +23,7 @@ function req(hostname: string, init?: RequestInit): Request {
 }
 
 // port-sandboxId-token.domain — token is exactly 16 chars.
-const TOKEN = 'abcdef0123456789';
+const TOKEN = 'test-port-token1';
 
 afterEach(() => {
 	vi.clearAllMocks();

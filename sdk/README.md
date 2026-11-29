@@ -60,7 +60,7 @@ const client = new PhasicClient({
 // Using pre-minted JWT
 const client = new PhasicClient({
   baseUrl: 'https://build.cloudflare.dev',
-  token: 'eyJhbGciOiJIUzI1NiIs...',
+  token: '<YOUR_API_KEY>',
 });
 ```
 

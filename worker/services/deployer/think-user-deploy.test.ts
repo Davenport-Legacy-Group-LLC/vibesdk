@@ -8,17 +8,15 @@ const enableWorkersDev = vi.fn();
 const getWorkersDevSubdomain = vi.fn();
 
 vi.mock('./deployer', () => ({
-	WorkerDeployer: vi.fn().mockImplementation(() => ({
-		deployWithAssets,
-		deploySimple,
-	})),
+	WorkerDeployer: vi.fn(function () {
+		return { deployWithAssets, deploySimple };
+	}),
 }));
 
 vi.mock('./api/cloudflare-api', () => ({
-	CloudflareAPI: vi.fn().mockImplementation(() => ({
-		enableWorkersDev,
-		getWorkersDevSubdomain,
-	})),
+	CloudflareAPI: vi.fn(function () {
+		return { enableWorkersDev, getWorkersDevSubdomain };
+	}),
 }));
 
 // Import after mocks are registered

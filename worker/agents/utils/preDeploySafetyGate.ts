@@ -7,7 +7,10 @@ import type { InferenceContext } from '../inferutils/config.types';
 import { parseCode, generateCode } from '../../services/code-fixer/utils/ast';
 import { RealtimeCodeFixer } from '../assistants/realtimeCodeFixer';
 
-const traverse = _traverse.default;
+// Babel's CommonJS export is wrapped once more by some ESM loaders.
+const traverse = typeof _traverse.default === 'function'
+	? _traverse.default
+	: (_traverse.default as unknown as typeof _traverse).default;
 
 export interface SafetyFinding {
 	message: string;

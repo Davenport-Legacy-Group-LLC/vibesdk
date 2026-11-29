@@ -1,18 +1,33 @@
-import { defineWorkersConfig } from '@cloudflare/vitest-pool-workers/config';
+import { cloudflareTest } from '@cloudflare/vitest-plugin';
 import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vitest/config';
 
 const runIntegrationTests = process.env.VIBESDK_RUN_INTEGRATION_TESTS === '1';
 
-export default defineWorkersConfig({
+export default defineConfig({
+  plugins: [cloudflareTest({
+    main: './test/worker-entry.ts',
+    wrangler: { configPath: './wrangler.test.jsonc' },
+    miniflare: {
+      compatibilityDate: '2024-12-12',
+      compatibilityFlags: ['nodejs_compat'],
+    },
+  })],
   resolve: {
     alias: {
       'bun:test': 'vitest',
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      shared: fileURLToPath(new URL('./shared', import.meta.url)),
+      worker: fileURLToPath(new URL('./worker', import.meta.url)),
     },
   },
   test: {
     globals: true,
-    pool: '@cloudflare/vitest-pool-workers',
+    coverage: {
+      // Vitest 4 otherwise reports only modules loaded by the tests.
+      include: ['**/*.{js,cjs,mjs,ts,mts,cts,tsx,jsx,vue,svelte}'],
+      exclude: ['**/dist/**', '**/coverage/**'],
+    },
     deps: {
       optimizer: {
         ssr: {
@@ -23,16 +38,6 @@ export default defineWorkersConfig({
             '@babel/traverse',
             '@babel/types',
           ],
-        },
-      },
-    },
-    poolOptions: {
-      workers: {
-        main: './test/worker-entry.ts',
-        wrangler: { configPath: './wrangler.test.jsonc' },
-        miniflare: {
-          compatibilityDate: '2024-12-12',
-          compatibilityFlags: ['nodejs_compat'],
         },
       },
     },

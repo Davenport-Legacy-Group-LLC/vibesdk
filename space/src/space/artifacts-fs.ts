@@ -323,12 +323,13 @@ export class ArtifactsFileSystem implements FileSystem {
   }
 
   async readFileBytes(path: string): Promise<Uint8Array> {
-    if (isReserved(path)) return this.overlay.readFileBytes(path)
+    // Await at the delegation site so workerd observes overlay rejections as handled.
+    if (isReserved(path)) return await this.overlay.readFileBytes(path)
     await this.ready()
     if (this.base && !(await this.overlay.exists(path)) && this.baseHasFile(path)) {
       await this.materialize(path)
     }
-    return this.overlay.readFileBytes(path)
+    return await this.overlay.readFileBytes(path)
   }
 
   async exists(path: string): Promise<boolean> {
@@ -338,19 +339,19 @@ export class ArtifactsFileSystem implements FileSystem {
     return this.baseHasFile(path) || this.baseHasDir(path)
   }
 
-  async stat(path: string): Promise<FsStat> {
+  stat(path: string): Promise<FsStat> {
     return this.statImpl(path, false)
   }
 
-  async lstat(path: string): Promise<FsStat> {
+  lstat(path: string): Promise<FsStat> {
     return this.statImpl(path, true)
   }
 
   private async statImpl(path: string, l: boolean): Promise<FsStat> {
-    if (isReserved(path)) return l ? this.overlay.lstat(path) : this.overlay.stat(path)
+    if (isReserved(path)) return await (l ? this.overlay.lstat(path) : this.overlay.stat(path))
     await this.ready()
     if (await this.overlay.exists(path)) {
-      return l ? this.overlay.lstat(path) : this.overlay.stat(path)
+      return await (l ? this.overlay.lstat(path) : this.overlay.stat(path))
     }
     if (this.base) {
       const entry = this.base.get(path)

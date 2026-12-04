@@ -11,17 +11,19 @@ const { mockGetOAuthAuthorizationUrl, mockHandleOAuthCallback, mockGetPendingLin
 	}));
 
 vi.mock('../../../database/services/AuthService', () => ({
-	AuthService: vi.fn().mockImplementation(() => ({
-		getOAuthAuthorizationUrl: mockGetOAuthAuthorizationUrl,
-		handleOAuthCallback: mockHandleOAuthCallback,
-		getPendingLinkUserId: mockGetPendingLinkUserId,
-	})),
+	AuthService: vi.fn(function () {
+		return {
+			getOAuthAuthorizationUrl: mockGetOAuthAuthorizationUrl,
+			handleOAuthCallback: mockHandleOAuthCallback,
+			getPendingLinkUserId: mockGetPendingLinkUserId,
+		};
+	}),
 }));
 
 vi.mock('../../../services/cloudflare/CloudflareProvisioningService', () => ({
-	CloudflareProvisioningService: vi.fn().mockImplementation(() => ({
-		provisionFromToken: mockProvisionFromToken,
-	})),
+	CloudflareProvisioningService: vi.fn(function () {
+		return { provisionFromToken: mockProvisionFromToken };
+	}),
 }));
 
 const BASE_URL = 'https://app.local';
